@@ -1,0 +1,154 @@
+@page "/endpoints/add"
+@page "/endpoints/edit/{Id}"
+@using SoapHealthCheck.Models
+@using SoapHealthCheck.Services
+@inject IConfigurationService ConfigService
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+
+<PageTitle>@(IsEdit ? "Edit Endpoint" : "Add Endpoint")</PageTitle>
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <h1 class="mb-4">@(IsEdit ? "Edit SOAP Endpoint" : "Add SOAP Endpoint")</h1>
+
+            <EditForm Model="endpoint" OnValidSubmit="SaveEndpoint">
+                <DataAnnotationsValidator />
+
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5>Basic Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Name</label>
+                            <InputText class="form-control" @bind-Value="endpoint.Name" placeholder="e.g., Production Weather Service" />
+                            <ValidationMessage For="() => endpoint.Name" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">WSDL URL</label>
+                            <InputText class="form-control" @bind-Value="endpoint.WsdlUrl" placeholder="http://example.com/service.asmx?WSDL" />
+                            <small class="form-text text-muted">URL to the WSDL definition</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Endpoint URL</label>
+                            <InputText class="form-control" @bind-Value="endpoint.EndpointUrl" placeholder="http://example.com/service.asmx" />
+                            <small class="form-text text-muted">Actual SOAP endpoint URL</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Method Name</label>
+                            <InputText class="form-control" @bind-Value="endpoint.MethodName" placeholder="e.g., GetWeather" />
+                            <small class="form-text text-muted">SOAP method to call for healthcheck</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <InputCheckbox class="form-check-input" @bind-Value="endpoint.IsActive" id="isActiveSwitch" />
+                                <label class="form-check-label" for="isActiveSwitch">
+                                    Active
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5>Parameters</h5>
+                        <button type="button" class="btn btn-sm btn-outline-primary" @onclick="AddParameter">
+                            <i class="bi bi-plus"></i> Add Parameter
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        @if (endpoint.Parameters.Any())
+                        {
+                            @foreach (var (param, index) in endpoint.Parameters.Select((p, i) => (p, i)))
+                            {
+                                <div class="row mb-2">
+                                    <div class="col-md-4">
+                                        <input type="text" class="form-control" @bind="param.Name" placeholder="Parameter name" />
+                                    </div>
+                                    <div class="col-md-4">
+                                        <input type="text" class="form-control" @bind="param.Value" placeholder="Value" />
+                                    </div>
+                                    <div class="col-md-3">
+                                        <select class="form-select" @bind="param.Type">
+                                            <option value="string">String</option>
+                                            <option value="int">Integer</option>
+                                            <option value="double">Double</option>
+                                            <option value="boolean">Boolean</option>
+                                            <option value="dateTime">DateTime</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-1">
+                                        <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => RemoveParameter(index)">
+                                            <i class="bi bi-x"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p class="text-muted">No parameters defined. Click "Add Parameter" to add one.</p>
+                        }
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Save Endpoint
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" @onclick="Cancel">
+                        Cancel
+                    </button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public string? Id { get; set; }
+
+    private SoapEndpoint endpoint = new();
+    private bool IsEdit => !string.IsNullOrEmpty(Id);
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (IsEdit && Id != null)
+        {
+            var existing = await ConfigService.GetEndpointByIdAsync(Id);
+            if (existing != null)
+            {
+                endpoint = existing;
+            }
+        }
+    }
+
+    private void AddParameter()
+    {
+        endpoint.Parameters.Add(new SoapParameter());
+    }
+
+    private void RemoveParameter(int index)
+    {
+        endpoint.Parameters.RemoveAt(index);
+    }
+
+    private async Task SaveEndpoint()
+    {
+        await ConfigService.SaveEndpointAsync(endpoint);
+        Navigation.NavigateTo("/endpoints");
+    }
+
+    private void Cancel()
+    {
+        Navigation.NavigateTo("/endpoints");
+    }
+}

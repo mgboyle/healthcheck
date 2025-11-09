@@ -1,0 +1,142 @@
+@page "/endpoints"
+@using SoapHealthCheck.Models
+@using SoapHealthCheck.Services
+@inject IConfigurationService ConfigService
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+
+<PageTitle>SOAP Endpoints</PageTitle>
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="display-4">SOAP Endpoints</h1>
+            <p class="lead">Configure and manage SOAP healthcheck endpoints</p>
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-primary btn-lg" @onclick="NavigateToAdd">
+                <i class="bi bi-plus-circle"></i> Add Endpoint
+            </button>
+        </div>
+    </div>
+
+    @if (endpoints == null)
+    {
+        <div class="text-center">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    }
+    else if (!endpoints.Any())
+    {
+        <div class="alert alert-info">
+            <h4 class="alert-heading">No endpoints configured</h4>
+            <p>Get started by adding your first SOAP endpoint.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var endpoint in endpoints)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">@endpoint.Name</h5>
+                            <span class="badge @(endpoint.IsActive ? "bg-success" : "bg-secondary")">
+                                @(endpoint.IsActive ? "Active" : "Inactive")
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">
+                                <strong>Method:</strong> @endpoint.MethodName<br />
+                                <strong>Endpoint:</strong> <small class="text-muted">@TruncateUrl(endpoint.EndpointUrl)</small><br />
+                                <strong>Parameters:</strong> @endpoint.Parameters.Count
+                            </p>
+                            @if (endpoint.LastChecked.HasValue)
+                            {
+                                <p class="card-text">
+                                    <small class="text-muted">
+                                        Last checked: @endpoint.LastChecked.Value.ToString("yyyy-MM-dd HH:mm:ss")<br />
+                                        Status: <span class="badge @GetStatusBadgeClass(endpoint.LastStatus)">@endpoint.LastStatus</span>
+                                    </small>
+                                </p>
+                            }
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <div class="btn-group w-100" role="group">
+                                <button class="btn btn-sm btn-outline-primary" @onclick="() => NavigateToEdit(endpoint.Id)">
+                                    <i class="bi bi-pencil"></i> Edit
+                                </button>
+                                <button class="btn btn-sm btn-outline-info" @onclick="() => NavigateToTest(endpoint.Id)">
+                                    <i class="bi bi-play-circle"></i> Test
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteEndpoint(endpoint.Id)">
+                                    <i class="bi bi-trash"></i> Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<SoapEndpoint>? endpoints;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadEndpoints();
+    }
+
+    private async Task LoadEndpoints()
+    {
+        endpoints = await ConfigService.GetEndpointsAsync();
+    }
+
+    private void NavigateToAdd()
+    {
+        Navigation.NavigateTo("/endpoints/add");
+    }
+
+    private void NavigateToEdit(string id)
+    {
+        Navigation.NavigateTo($"/endpoints/edit/{id}");
+    }
+
+    private void NavigateToTest(string id)
+    {
+        Navigation.NavigateTo($"/endpoints/test/{id}");
+    }
+
+    private async Task DeleteEndpoint(string id)
+    {
+        if (endpoints != null)
+        {
+            await ConfigService.DeleteEndpointAsync(id);
+            await LoadEndpoints();
+        }
+    }
+
+    private string TruncateUrl(string url)
+    {
+        if (url.Length > 40)
+        {
+            return url.Substring(0, 37) + "...";
+        }
+        return url;
+    }
+
+    private string GetStatusBadgeClass(string? status)
+    {
+        return status switch
+        {
+            "Success" => "bg-success",
+            "Failed" => "bg-danger",
+            _ => "bg-secondary"
+        };
+    }
+}
