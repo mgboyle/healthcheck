@@ -1,0 +1,24 @@
+[
+  {
+    "Id": "sample-1",
+    "Name": "Sample Weather SOAP Service",
+    "WsdlUrl": "http://www.dneonline.com/calculator.asmx?WSDL",
+    "EndpointUrl": "http://www.dneonline.com/calculator.asmx",
+    "MethodName": "Add",
+    "Parameters": [
+      {
+        "Name": "intA",
+        "Value": "5",
+        "Type": "int"
+      },
+      {
+        "Name": "intB",
+        "Value": "3",
+        "Type": "int"
+      }
+    ],
+    "IsActive": true,
+    "CreatedAt": "2025-01-01T00:00:00Z",
+    "LastStatus": "Unknown"
+  }
+]

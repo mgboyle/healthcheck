@@ -1,0 +1,57 @@
+﻿@page "/"
+
+<PageTitle>SOAP Health Check - Home</PageTitle>
+
+<div class="px-4 py-5 my-5 text-center">
+    <img class="d-block mx-auto mb-4" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='currentColor' class='bi bi-heart-pulse' viewBox='0 0 16 16'%3E%3Cpath d='m8 2.748-.717-.737C5.6.281 2.514.878 1.4 3.053.918 3.995.78 5.323 1.508 7H.43c-2.128-5.697 4.165-8.83 7.394-5.857q.09.083.176.171a3 3 0 0 1 .176-.17c3.23-2.974 9.522.159 7.394 5.856h-1.078c.728-1.677.59-3.005.108-3.947C13.486.878 10.4.28 8.717 2.01zM2.212 10h1.315C4.593 11.183 6.05 12.458 8 13.795c1.949-1.337 3.407-2.612 4.473-3.795h1.315c-1.265 1.566-3.14 3.25-5.788 5-2.648-1.75-4.523-3.434-5.788-5'/%3E%3C/svg%3E" alt="" width="72" height="72">
+    <h1 class="display-5 fw-bold text-body-emphasis">SOAP Health Check</h1>
+    <div class="col-lg-6 mx-auto">
+        <p class="lead mb-4">
+            A modern Blazor Server application for monitoring SOAP web services. 
+            Configure endpoints via WSDL, execute health checks, and view detailed responses.
+        </p>
+        <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+            <a href="/endpoints" class="btn btn-primary btn-lg px-4 gap-3">
+                <i class="bi bi-gear-fill"></i> Manage Endpoints
+            </a>
+            <a href="/endpoints/add" class="btn btn-outline-secondary btn-lg px-4">
+                <i class="bi bi-plus-circle"></i> Add New Endpoint
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container px-4 py-5">
+    <h2 class="pb-2 border-bottom">Features</h2>
+
+    <div class="row g-4 py-5 row-cols-1 row-cols-lg-3">
+        <div class="col d-flex align-items-start">
+            <div class="icon-square text-body-emphasis bg-body-secondary d-inline-flex align-items-center justify-content-center fs-4 flex-shrink-0 me-3" style="width: 3rem; height: 3rem; border-radius: 0.75rem;">
+                <i class="bi bi-cloud-upload"></i>
+            </div>
+            <div>
+                <h3 class="fs-2">WSDL Configuration</h3>
+                <p>Configure SOAP endpoints using WSDL URLs. Specify methods and parameters for comprehensive health checks.</p>
+            </div>
+        </div>
+        <div class="col d-flex align-items-start">
+            <div class="icon-square text-body-emphasis bg-body-secondary d-inline-flex align-items-center justify-content-center fs-4 flex-shrink-0 me-3" style="width: 3rem; height: 3rem; border-radius: 0.75rem;">
+                <i class="bi bi-lightning-charge"></i>
+            </div>
+            <div>
+                <h3 class="fs-2">Real-time Testing</h3>
+                <p>Execute health checks on-demand and view SOAP responses in real-time with formatted XML output.</p>
+            </div>
+        </div>
+        <div class="col d-flex align-items-start">
+            <div class="icon-square text-body-emphasis bg-body-secondary d-inline-flex align-items-center justify-content-center fs-4 flex-shrink-0 me-3" style="width: 3rem; height: 3rem; border-radius: 0.75rem;">
+                <i class="bi bi-file-earmark-code"></i>
+            </div>
+            <div>
+                <h3 class="fs-2">JSON Storage</h3>
+                <p>All endpoint configurations are stored in JSON format for easy backup and version control.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
